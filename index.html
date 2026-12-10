@@ -113,6 +113,44 @@
       text-align: center;
     }
 
+    /* Clickable Summary Bar directly below Section Headers */
+    .header-sub-summary {
+      background-color: #f4f4f4;
+      border: 1px inset #999999;
+      padding: 6px 8px;
+      margin: -4px 0 8px 0;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .summary-jump-chip {
+      display: inline-block;
+      background-color: #ffffff;
+      border: 1px outset #999999;
+      padding: 3px 7px;
+      margin: 2px 3px;
+      color: #0000ee;
+      text-decoration: underline;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .summary-jump-chip:active {
+      border: 1px inset #999999;
+    }
+
+    .summary-jump-chip.shortage-chip {
+      color: #cc0000;
+      background-color: #ffe6e6;
+      border-color: #cc0000;
+    }
+
+    /* Mobile Quick-Jump Sticky Bar (Visible on Mobile) */
+    .mobile-jump-bar {
+      display: none;
+    }
+
     /* Classic Beveled 90s Tables */
     .table-scroll {
       width: 100%;
@@ -341,6 +379,33 @@
         font-size: 15px;
       }
 
+      /* Mobile Sticky Quick-Jump Buttons to Slide to Parts or Orders */
+      .mobile-jump-bar {
+        display: flex;
+        gap: 6px;
+        position: sticky;
+        top: 4px;
+        z-index: 50;
+        background-color: #d6d6d6;
+        border: 2px outset #999999;
+        padding: 5px;
+        margin-bottom: 10px;
+      }
+
+      .mobile-jump-bar button.retro-btn {
+        flex: 1 1 50%;
+        margin: 0;
+        padding: 8px 6px;
+        font-size: 13px;
+        background-color: #e8e8e8;
+      }
+
+      .summary-jump-chip {
+        padding: 5px 8px;
+        margin: 3px 2px;
+        font-size: 13px;
+      }
+
       .form-grid,
       .form-grid tbody,
       .form-grid tr,
@@ -559,8 +624,17 @@
       <button type="button" class="retro-btn retro-btn-primary" onclick="switchView('order')">+ Add Customer Order</button>
     </div>
 
+    <!-- Mobile Quick-Jump Buttons (Slides smoothly to Parts or Orders) -->
+    <div class="mobile-jump-bar">
+      <button type="button" class="retro-btn" onclick="scrollToSection('section-inventory')">&#8595; Go to Parts (<span id="mob-btn-parts-count">0</span>)</button>
+      <button type="button" class="retro-btn" onclick="scrollToSection('section-orders')">&#8595; Go to Orders (<span id="mob-btn-orders-count">0</span>)</button>
+    </div>
+
     <!-- TABLE 1: CLICKER PARTS STOCK & ORDER SUMMARY -->
-    <div class="section-heading">1. CLICKER PARTS INVENTORY &amp; STOCK STATUS</div>
+    <div id="section-inventory" class="section-heading">1. CLICKER PARTS INVENTORY &amp; STOCK STATUS</div>
+    <div id="inventory-sub-summary" class="header-sub-summary">
+      <!-- Populated by JavaScript with clickable summary data -->
+    </div>
     <div class="table-scroll">
       <table class="retro-table" id="products-table">
         <thead>
@@ -579,7 +653,10 @@
     </div>
 
     <!-- TABLE 2: CUSTOMER ORDERS ("WHO ORDERED IT") -->
-    <div class="section-heading">2. WHO ORDERED IT (CUSTOMER ORDERS LIST)</div>
+    <div id="section-orders" class="section-heading">2. WHO ORDERED IT (CUSTOMER ORDERS LIST)</div>
+    <div id="orders-sub-summary" class="header-sub-summary">
+      <!-- Populated by JavaScript with clickable summary data -->
+    </div>
     <div class="table-scroll">
       <table class="retro-table" id="orders-table">
         <thead>
@@ -1008,8 +1085,100 @@
 
     // Render Both Tables
     function renderAll() {
+      renderHeaderSummaries();
       renderProductsTable();
       renderOrdersTable();
+    }
+
+    // Smoothly slide the page to a section or specific row
+    function scrollToSection(elementId) {
+      const target = document.getElementById(elementId);
+      if (!target) return;
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // Render Mobile Jump Bar Counts & Clickable Summary Data Below Headers
+    function renderHeaderSummaries() {
+      const totalParts = products.reduce((sum, p) => sum + p.stock, 0);
+      const totalOrdersCount = orders.length;
+
+      const mobPartsEl = document.getElementById("mob-btn-parts-count");
+      const mobOrdersEl = document.getElementById("mob-btn-orders-count");
+      if (mobPartsEl) mobPartsEl.textContent = `${products.length} items / ${totalParts} parts`;
+      if (mobOrdersEl) mobOrdersEl.textContent = `${totalOrdersCount}`;
+
+      // 1. Summary data directly under Inventory Header (tapping jumps to Orders or specific product)
+      const invSummaryEl = document.getElementById("inventory-sub-summary");
+      if (invSummaryEl) {
+        if (products.length === 0) {
+          invSummaryEl.innerHTML = `<span style="color:#555555;">0 clicker models &bull; 0 parts in stock</span>`;
+        } else {
+          let shortageCount = 0;
+          let productChipsHtml = "";
+
+          products.forEach(p => {
+            const orderedQty = orders
+              .filter(o => o.productId === p.id)
+              .reduce((sum, o) => sum + o.quantity, 0);
+            const diff = p.stock - orderedQty;
+            const isShort = diff <= 0;
+            if (diff < 0) shortageCount++;
+
+            productChipsHtml += `
+              <a href="#prod-row-${p.id}" class="summary-jump-chip ${isShort ? "shortage-chip" : ""}" onclick="scrollToSection('prod-row-${p.id}'); return false;">
+                ${escapeHtml(p.name)}: ${p.stock} left
+              </a>
+            `;
+          });
+
+          const alertText = shortageCount > 0
+            ? `<span style="color:#cc0000; font-weight:bold;">(${shortageCount} short!)</span>`
+            : "";
+
+          invSummaryEl.innerHTML = `
+            <div>
+              <b>Total:</b> ${products.length} products (${totalParts} parts left) ${alertText}
+              <a href="#section-orders" class="summary-jump-chip" onclick="scrollToSection('section-orders'); return false;">
+                Jump to Orders (${totalOrdersCount}) &darr;
+              </a>
+            </div>
+            <div style="margin-top: 3px;">${productChipsHtml}</div>
+          `;
+        }
+      }
+
+      // 2. Summary data directly under Orders Header (tapping jumps back to Parts or specific customer order)
+      const ordSummaryEl = document.getElementById("orders-sub-summary");
+      if (ordSummaryEl) {
+        if (orders.length === 0) {
+          ordSummaryEl.innerHTML = `
+            <span style="color:#555555;">0 active orders</span>
+            <a href="#section-inventory" class="summary-jump-chip" onclick="scrollToSection('section-inventory'); return false;">
+              &uarr; Back to Parts (${totalParts})
+            </a>
+          `;
+        } else {
+          const newCount = orders.filter(o => normalizeOrderStatus(o.status) === "New order").length;
+          const pendingCount = orders.filter(o => normalizeOrderStatus(o.status) === "Pending").length;
+          const deliveringCount = orders.filter(o => normalizeOrderStatus(o.status) === "Delivering").length;
+
+          const orderChipsHtml = orders.map(o => `
+            <a href="#ord-row-${o.id}" class="summary-jump-chip" onclick="scrollToSection('ord-row-${o.id}'); return false;">
+              ${escapeHtml(o.customerName)} (${o.quantity})
+            </a>
+          `).join("");
+
+          ordSummaryEl.innerHTML = `
+            <div>
+              <b>Active:</b> ${orders.length} orders (New: ${newCount} | Pending: ${pendingCount} | Delivering: ${deliveringCount})
+              <a href="#section-inventory" class="summary-jump-chip" onclick="scrollToSection('section-inventory'); return false;">
+                &uarr; Back to Parts (${totalParts})
+              </a>
+            </div>
+            <div style="margin-top: 3px;">${orderChipsHtml}</div>
+          `;
+        }
+      }
     }
 
     // Render Table 1: Product Stock & Order Breakdown
@@ -1057,6 +1226,7 @@
         }
 
         const tr = document.createElement("tr");
+        tr.id = `prod-row-${product.id}`;
         tr.innerHTML = `
           <td data-label="Product:">
             <div>
@@ -1184,6 +1354,7 @@
         }
 
         const tr = document.createElement("tr");
+        tr.id = `ord-row-${order.id}`;
         tr.innerHTML = `
           <td data-label="Customer:"><b>${escapeHtml(order.customerName)}</b></td>
           <td data-label="Clicker:" style="text-align: left;">
