@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clicker Parts & Order Tracker</title>
+  <style>
+    /* Classic 1990s Retro Web Styling */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background-color: #d6d6d6;
+      font-family: "Times New Roman", Times, serif;
+      color: #000000;
+      font-size: 15px;
+    }
+
+    /* Centered 90s Page Container */
+    .page-wrapper {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 2px solid #888888;
+      padding: 16px 14px 20px 14px;
+    }
+
+    /* Magenta & Yellow Shadow Title matching reference */
+    .site-title {
+      font-family: "Comic Sans MS", "Chalkboard SE", "Arial Rounded MT Bold", cursive, sans-serif;
+      font-size: 28px;
+      font-weight: bold;
+      color: #e6007e;
+      text-align: center;
+      margin: 4px 0 12px 0;
+      text-shadow: 2px 2px 0px #ffea00;
+      letter-spacing: 0.5px;
+      word-wrap: break-word;
+    }
+
+    /* Bright Yellow Welcome Banner with Red Text */
+    .welcome-banner {
+      background-color: #ffea00;
+      border: 2px solid #333333;
+      color: #cc0000;
+      font-weight: bold;
+      text-align: center;
+      padding: 6px 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle-text {
+      text-align: center;
+      margin: 0 0 10px 0;
+      font-size: 15px;
+    }
+
+    /* Classic Blue Underlined Navigation Links */
+    .retro-nav {
+      text-align: center;
+      margin-bottom: 14px;
+      font-size: 16px;
+    }
+
+    .retro-nav a {
+      color: #0000ee;
+      text-decoration: underline;
+      margin: 0 4px;
+      cursor: pointer;
+    }
+
+    .retro-nav a:visited {
+      color: #551a8b;
+    }
+
+    .retro-nav a.active-link {
+      font-weight: bold;
+      color: #cc0000;
+    }
+
+    /* Inline Message Box (Replaces alert/confirm) */
+    .retro-notice {
+      display: none;
+      background-color: #ffffcc;
+      border: 2px inset #999999;
+      padding: 8px 10px;
+      margin: 0 auto 12px auto;
+      text-align: center;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .retro-notice.error {
+      background-color: #ffe6e6;
+      color: #cc0000;
+      border-color: #cc0000;
+    }
+
+    /* Section Headings */
+    .section-heading {
+      background-color: #cccccc;
+      border: 2px outset #999999;
+      padding: 5px 8px;
+      font-weight: bold;
+      font-size: 15px;
+      margin: 14px 0 8px 0;
+      text-align: center;
+    }
+
+    /* Classic Beveled 90s Tables */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.retro-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 2px;
+      background-color: #ffffff;
+      border: 2px outset #999999;
+      margin-bottom: 12px;
+    }
+
+    table.retro-table th {
+      background-color: #cccccc;
+      border: 1px inset #999999;
+      padding: 6px 8px;
+      font-weight: bold;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    table.retro-table td {
+      background-color: #e8e8e8;
+      border: 1px inset #999999;
+      padding: 6px 8px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    /* Retro Form Box */
+    .retro-form-box {
+      background-color: #e8e8e8;
+      border: 2px outset #999999;
+      padding: 10px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .retro-form-box.visible {
+      display: block;
+    }
+
+    .form-grid {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .form-grid td {
+      padding: 5px 4px;
+      vertical-align: middle;
+    }
+
+    .form-grid td.label-cell {
+      font-weight: bold;
+      width: 34%;
+      text-align: right;
+      padding-right: 10px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    input[type="file"] {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 14px;
+      padding: 4px 6px;
+      border: 2px inset #999999;
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 260px;
+    }
+
+    /* Classic Windows 95 / 98 Buttons */
+    button.retro-btn {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 13px;
+      font-weight: bold;
+      background-color: #d4d0c8;
+      color: #000000;
+      border: 2px outset #ffffff;
+      padding: 4px 9px;
+      cursor: pointer;
+      margin: 2px;
+    }
+
+    button.retro-btn:active {
+      border: 2px inset #ffffff;
+    }
+
+    button.retro-btn-primary {
+      background-color: #ffea00;
+      color: #000000;
+    }
+
+    button.retro-btn-danger {
+      color: #cc0000;
+    }
+
+    /* Product Thumbnail */
+    .product-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border: 2px inset #999999;
+      background-color: #ffffff;
+      display: block;
+      margin: 0 auto 4px auto;
+    }
+
+    .order-thumb {
+      width: 36px;
+      height: 36px;
+      object-fit: cover;
+      border: 1px inset #999999;
+      background-color: #ffffff;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    /* Stock Status Highlights */
+    .status-in-stock {
+      color: #006600;
+      font-weight: bold;
+    }
+
+    .status-not-enough {
+      color: #cc0000;
+      font-weight: bold;
+    }
+
+    .badge-new {
+      background-color: #ffff99;
+      border: 1px solid #999900;
+      padding: 2px 5px;
+      font-weight: bold;
+      font-size: 12px;
+      display: inline-block;
+      margin-bottom: 3px;
+    }
+
+    .badge-pending {
+      background-color: #ddeeff;
+      border: 1px solid #336699;
+      padding: 2px 5px;
+      font-weight: bold;
+      font-size: 12px;
+      display: inline-block;
+      margin-bottom: 3px;
+    }
+
+    .badge-delivering {
+      background-color: #ffe8cc;
+      border: 1px solid #cc6600;
+      color: #803300;
+      padding: 2px 5px;
+      font-weight: bold;
+      font-size: 12px;
+      display: inline-block;
+      margin-bottom: 3px;
+    }
+
+    .inline-status-select {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 13px;
+      padding: 3px 4px;
+      border: 2px inset #999999;
+      background-color: #ffffff;
+      width: auto;
+      min-width: 105px;
+      max-width: 100%;
+    }
+
+    /* Mobile Responsiveness (Screens under 600px) */
+    @media (max-width: 600px) {
+      body {
+        padding: 6px;
+        font-size: 14px;
+      }
+
+      .page-wrapper {
+        padding: 12px 8px 16px 8px;
+      }
+
+      .site-title {
+        font-size: 21px;
+        line-height: 1.2;
+      }
+
+      .welcome-banner {
+        font-size: 12px;
+        padding: 6px 6px;
+      }
+
+      .retro-nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        font-size: 14px;
+      }
+
+      .retro-nav .nav-sep {
+        display: none;
+      }
+
+      .retro-nav a {
+        background-color: #f0f0f0;
+        border: 1px solid #aaaaaa;
+        padding: 6px 10px;
+        display: inline-block;
+      }
+
+      .quick-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .quick-actions button.retro-btn {
+        width: 100%;
+        padding: 9px 10px;
+        font-size: 15px;
+      }
+
+      .form-grid,
+      .form-grid tbody,
+      .form-grid tr,
+      .form-grid td {
+        display: block;
+        width: 100%;
+      }
+
+      .form-grid td.label-cell {
+        text-align: left;
+        width: 100%;
+        padding-bottom: 2px;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      select,
+      input[type="file"] {
+        max-width: 100%;
+        width: 100%;
+        padding: 7px 8px;
+        font-size: 15px;
+      }
+
+      button.retro-btn {
+        padding: 6px 10px;
+        font-size: 14px;
+        min-height: 34px;
+      }
+
+      /* Responsive Stacked Card Layout for Tables on Narrow Mobile Screens */
+      table.retro-table,
+      table.retro-table thead,
+      table.retro-table tbody,
+      table.retro-table th,
+      table.retro-table td,
+      table.retro-table tr {
+        display: block;
+        width: 100%;
+      }
+
+      table.retro-table {
+        border: none;
+        background-color: transparent;
+      }
+
+      table.retro-table thead {
+        display: none;
+      }
+
+      table.retro-table tr {
+        border: 2px outset #999999;
+        background-color: #e8e8e8;
+        margin-bottom: 12px;
+        padding: 4px;
+      }
+
+      table.retro-table td {
+        border: 1px inset #aaaaaa;
+        margin-bottom: 3px;
+        padding: 6px 8px;
+        text-align: left;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      table.retro-table td:last-child {
+        margin-bottom: 0;
+      }
+
+      table.retro-table td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        color: #222222;
+        font-size: 13px;
+        flex: 0 0 auto;
+      }
+
+      table.retro-table td.empty-row-cell {
+        display: block;
+        text-align: center;
+      }
+
+      table.retro-table td.empty-row-cell::before {
+        content: none;
+      }
+
+      .product-thumb {
+        margin: 0 6px 0 0;
+        display: inline-block;
+        vertical-align: middle;
+      }
+
+      .inline-status-select {
+        padding: 6px 8px;
+        font-size: 14px;
+        min-height: 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Classic 90s Heading matching reference photo -->
+    <h1 class="site-title">CLICKER PARTS &amp; ORDER TRACKER</h1>
+
+    <!-- Yellow Banner -->
+    <div class="welcome-banner">
+      *** WELCOME TO OUR CLICKER STOCK &amp; ORDER WEB SITE!!! ***
+    </div>
+
+    <p class="subtitle-text">
+      Track your clicker parts in stock, pending orders, and customer orders.
+    </p>
+
+    <!-- Classic Blue Underlined Navigation Links -->
+    <div class="retro-nav">
+      <a href="#all" id="nav-all" class="active-link" onclick="switchView('all'); return false;">Home / Stock List</a> <span class="nav-sep">|</span>
+      <a href="#add-product" id="nav-product" onclick="switchView('product'); return false;">Add Product</a> <span class="nav-sep">|</span>
+      <a href="#add-order" id="nav-order" onclick="switchView('order'); return false;">New Order</a> <span class="nav-sep">|</span>
+      <a href="#reset" id="nav-reset" onclick="toggleResetPanel(); return false;">Clear / Sample Data</a>
+    </div>
+
+    <!-- Inline Retro Message Banner (Replaces alert/confirm) -->
+    <div id="retro-notice" class="retro-notice"></div>
+
+    <!-- Reset / Sample Data Confirmation Panel -->
+    <div id="reset-panel" class="retro-form-box" style="text-align: center;">
+      <b>Manage Saved Data:</b><br /><br />
+      <button type="button" class="retro-btn retro-btn-primary" onclick="loadSampleData()">Load Sample Clickers &amp; Orders</button>
+      <button type="button" class="retro-btn retro-btn-danger" onclick="clearAllData()">Clear Everything (Empty List)</button>
+      <button type="button" class="retro-btn" onclick="toggleResetPanel()">Cancel</button>
+    </div>
+
+    <!-- ADD PRODUCT FORM PANEL -->
+    <div id="panel-product" class="retro-form-box">
+      <div class="section-heading" style="margin-top: 0;">ADD NEW CLICKER PRODUCT &amp; PICTURE</div>
+      <form id="product-form" onsubmit="handleAddProduct(event)">
+        <table class="form-grid">
+          <tr>
+            <td class="label-cell">Clicker Name:</td>
+            <td><input type="text" id="prod-name" placeholder="e.g. Pink Cat Paw Clicker" required /></td>
+          </tr>
+          <tr>
+            <td class="label-cell">Parts Left in Stock:</td>
+            <td><input type="number" id="prod-stock" min="0" value="5" required /></td>
+          </tr>
+          <tr>
+            <td class="label-cell">Product Picture:</td>
+            <td>
+              <input type="file" id="prod-image" accept="image/*" onchange="previewSelectedImage(event)" />
+              <div style="margin-top: 6px;">
+                <img id="prod-preview" src="" alt="Preview" style="display: none; width: 64px; height: 64px; object-fit: cover; border: 2px inset #999999;" />
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="label-cell"></td>
+            <td style="padding-top: 8px;">
+              <button type="submit" class="retro-btn retro-btn-primary">Save Clicker Product</button>
+              <button type="button" class="retro-btn" onclick="switchView('all')">Close</button>
+            </td>
+          </tr>
+        </table>
+      </form>
+    </div>
+
+    <!-- ADD ORDER FORM PANEL -->
+    <div id="panel-order" class="retro-form-box">
+      <div class="section-heading" style="margin-top: 0;">RECORD WHO ORDERED A CLICKER</div>
+      <form id="order-form" onsubmit="handleAddOrder(event)">
+        <table class="form-grid">
+          <tr>
+            <td class="label-cell">Customer Name:</td>
+            <td><input type="text" id="order-customer" placeholder="e.g. Sarah M." required /></td>
+          </tr>
+          <tr>
+            <td class="label-cell">Select Clicker:</td>
+            <td>
+              <select id="order-product" required>
+                <option value="">-- Choose a Clicker --</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td class="label-cell">Quantity Ordered:</td>
+            <td><input type="number" id="order-qty" min="1" value="1" required /></td>
+          </tr>
+          <tr>
+            <td class="label-cell">Order Status:</td>
+            <td>
+              <select id="order-status">
+                <option value="New order">New order</option>
+                <option value="Pending">Pending</option>
+                <option value="Delivering">Delivering</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td class="label-cell"></td>
+            <td style="padding-top: 8px;">
+              <button type="submit" class="retro-btn retro-btn-primary">Add Customer Order</button>
+              <button type="button" class="retro-btn" onclick="switchView('all')">Close</button>
+            </td>
+          </tr>
+        </table>
+      </form>
+    </div>
+
+    <!-- Quick Action Buttons above Tables -->
+    <div class="quick-actions" style="text-align: center; margin-bottom: 10px;">
+      <button type="button" class="retro-btn retro-btn-primary" onclick="switchView('product')">+ Add Clicker Product</button>
+      <button type="button" class="retro-btn retro-btn-primary" onclick="switchView('order')">+ Add Customer Order</button>
+    </div>
+
+    <!-- TABLE 1: CLICKER PARTS STOCK & ORDER SUMMARY -->
+    <div class="section-heading">1. CLICKER PARTS INVENTORY &amp; STOCK STATUS</div>
+    <div class="table-scroll">
+      <table class="retro-table" id="products-table">
+        <thead>
+          <tr>
+            <th>Product &amp; Picture</th>
+            <th>Parts Left<br />(In Stock)</th>
+            <th>Order Breakdown<br />(New / Pending / Delivering)</th>
+            <th>Stock Status<br />(Enough Parts?)</th>
+            <th>Manage</th>
+          </tr>
+        </thead>
+        <tbody id="products-tbody">
+          <!-- Populated by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TABLE 2: CUSTOMER ORDERS ("WHO ORDERED IT") -->
+    <div class="section-heading">2. WHO ORDERED IT (CUSTOMER ORDERS LIST)</div>
+    <div class="table-scroll">
+      <table class="retro-table" id="orders-table">
+        <thead>
+          <tr>
+            <th>Customer Name</th>
+            <th>Clicker Ordered</th>
+            <th>Qty</th>
+            <th>Order Status</th>
+            <th>Part Availability</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="orders-tbody">
+          <!-- Populated by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Storage Keys
+    const STORAGE_PRODUCTS_KEY = "retro_clicker_products_v1";
+    const STORAGE_ORDERS_KEY = "retro_clicker_orders_v1";
+
+    // Default Fallback SVG Thumbnail
+    const DEFAULT_THUMBNAIL = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">' +
+      '<rect width="56" height="56" fill="#cccccc" stroke="#666666" stroke-width="2"/>' +
+      '<rect x="14" y="18" width="28" height="22" rx="4" fill="#ff3399" stroke="#333333" stroke-width="2"/>' +
+      '<rect x="20" y="11" width="16" height="9" rx="2" fill="#ffff00" stroke="#333333" stroke-width="2"/>' +
+      '</svg>'
+    );
+
+    // Initial Sample Products
+    const SAMPLE_PRODUCTS = [
+      {
+        id: "prod_1",
+        name: "Pink Cat Paw Clicker",
+        stock: 6,
+        image: "data:image/svg+xml;utf8," + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">' +
+          '<rect width="56" height="56" fill="#ffe6f2" stroke="#999999" stroke-width="2"/>' +
+          '<circle cx="28" cy="34" r="12" fill="#ff4da6" stroke="#333333" stroke-width="2"/>' +
+          '<circle cx="16" cy="21" r="5" fill="#ff4da6" stroke="#333333" stroke-width="2"/>' +
+          '<circle cx="28" cy="17" r="5" fill="#ff4da6" stroke="#333333" stroke-width="2"/>' +
+          '<circle cx="40" cy="21" r="5" fill="#ff4da6" stroke="#333333" stroke-width="2"/>' +
+          '</svg>'
+        )
+      },
+      {
+        id: "prod_2",
+        name: "Yellow Duck Clicker",
+        stock: 2,
+        image: "data:image/svg+xml;utf8," + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">' +
+          '<rect width="56" height="56" fill="#ffffcc" stroke="#999999" stroke-width="2"/>' +
+          '<circle cx="28" cy="30" r="14" fill="#ffdd00" stroke="#333333" stroke-width="2"/>' +
+          '<circle cx="23" cy="26" r="2" fill="#000000"/>' +
+          '<circle cx="33" cy="26" r="2" fill="#000000"/>' +
+          '<ellipse cx="28" cy="32" rx="6" ry="3" fill="#ff6600" stroke="#333333" stroke-width="1.5"/>' +
+          '</svg>'
+        )
+      }
+    ];
+
+    const SAMPLE_ORDERS = [
+      {
+        id: "ord_101",
+        customerName: "Jenny K.",
+        productId: "prod_1",
+        quantity: 2,
+        status: "Pending",
+        createdAt: 1700000001
+      },
+      {
+        id: "ord_102",
+        customerName: "Marcus T.",
+        productId: "prod_1",
+        quantity: 1,
+        status: "New order",
+        createdAt: 1700000002
+      },
+      {
+        id: "ord_103",
+        customerName: "Alex R.",
+        productId: "prod_2",
+        quantity: 2,
+        status: "Delivering",
+        createdAt: 1700000003
+      },
+      {
+        id: "ord_104",
+        customerName: "Chloe W.",
+        productId: "prod_2",
+        quantity: 2,
+        status: "New order",
+        createdAt: 1700000004
+      }
+    ];
+
+    let products = [];
+    let orders = [];
+    let pendingUploadedImage = "";
+
+    // Normalize legacy status strings to exact 3 statuses
+    function normalizeOrderStatus(status) {
+      if (!status) return "New order";
+      const lower = String(status).toLowerCase();
+      if (lower === "pending") return "Pending";
+      if (lower === "delivering") return "Delivering";
+      return "New order";
+    }
+
+    // Initialize App on Window Load
+    window.onload = function () {
+      loadData();
+      renderAll();
+    };
+
+    // Load from localStorage or seed initial sample data
+    function loadData() {
+      const savedProducts = localStorage.getItem(STORAGE_PRODUCTS_KEY);
+      const savedOrders = localStorage.getItem(STORAGE_ORDERS_KEY);
+
+      if (savedProducts === null && savedOrders === null) {
+        products = JSON.parse(JSON.stringify(SAMPLE_PRODUCTS));
+        orders = JSON.parse(JSON.stringify(SAMPLE_ORDERS));
+        saveData();
+      } else {
+        try {
+          products = savedProducts ? JSON.parse(savedProducts) : [];
+          orders = savedOrders
+            ? JSON.parse(savedOrders).map(o => ({
+                ...o,
+                status: normalizeOrderStatus(o.status)
+              }))
+            : [];
+        } catch (e) {
+          products = [];
+          orders = [];
+        }
+      }
+    }
+
+    // Save state to localStorage
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(products));
+        localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(orders));
+      } catch (e) {
+        showNotice("Storage warning: Image size may be too large for browser storage.", true);
+      }
+    }
+
+    // Show inline retro notification banner
+    function showNotice(message, isError = false) {
+      const notice = document.getElementById("retro-notice");
+      notice.textContent = message;
+      notice.className = isError ? "retro-notice error" : "retro-notice";
+      notice.style.display = "block";
+      clearTimeout(window._noticeTimer);
+      window._noticeTimer = setTimeout(() => {
+        notice.style.display = "none";
+      }, 4500);
+    }
+
+    // Navigation view switcher
+    function switchView(view) {
+      const panelProduct = document.getElementById("panel-product");
+      const panelOrder = document.getElementById("panel-order");
+      const resetPanel = document.getElementById("reset-panel");
+
+      document.querySelectorAll(".retro-nav a").forEach(a => a.classList.remove("active-link"));
+      resetPanel.classList.remove("visible");
+
+      if (view === "product") {
+        panelProduct.classList.add("visible");
+        panelOrder.classList.remove("visible");
+        document.getElementById("nav-product").classList.add("active-link");
+        document.getElementById("prod-name").focus();
+      } else if (view === "order") {
+        if (products.length === 0) {
+          showNotice("Please add at least one clicker product first!", true);
+          switchView("product");
+          return;
+        }
+        populateOrderProductSelect();
+        panelOrder.classList.add("visible");
+        panelProduct.classList.remove("visible");
+        document.getElementById("nav-order").classList.add("active-link");
+        document.getElementById("order-customer").focus();
+      } else {
+        panelProduct.classList.remove("visible");
+        panelOrder.classList.remove("visible");
+        document.getElementById("nav-all").classList.add("active-link");
+      }
+    }
+
+    function toggleResetPanel() {
+      const resetPanel = document.getElementById("reset-panel");
+      resetPanel.classList.toggle("visible");
+    }
+
+    function loadSampleData() {
+      products = JSON.parse(JSON.stringify(SAMPLE_PRODUCTS));
+      orders = JSON.parse(JSON.stringify(SAMPLE_ORDERS));
+      saveData();
+      renderAll();
+      document.getElementById("reset-panel").classList.remove("visible");
+      showNotice("Sample clicker products and orders loaded!");
+    }
+
+    function clearAllData() {
+      products = [];
+      orders = [];
+      saveData();
+      renderAll();
+      document.getElementById("reset-panel").classList.remove("visible");
+      showNotice("All products and orders cleared.");
+    }
+
+    // Resize & compress uploaded image so localStorage holds many product photos easily
+    function previewSelectedImage(event) {
+      const file = event.target.files[0];
+      const preview = document.getElementById("prod-preview");
+      if (!file) {
+        pendingUploadedImage = "";
+        preview.style.display = "none";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxSize = 140;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            }
+          } else {
+            if (height > maxSize) {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          pendingUploadedImage = canvas.toDataURL("image/jpeg", 0.8);
+          preview.src = pendingUploadedImage;
+          preview.style.display = "inline-block";
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Add New Clicker Product
+    function handleAddProduct(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById("prod-name");
+      const stockInput = document.getElementById("prod-stock");
+
+      const name = nameInput.value.trim();
+      const stock = Math.max(0, parseInt(stockInput.value, 10) || 0);
+
+      if (!name) {
+        showNotice("Please enter a clicker product name.", true);
+        return;
+      }
+
+      const newProduct = {
+        id: "prod_" + Date.now(),
+        name: name,
+        stock: stock,
+        image: pendingUploadedImage || DEFAULT_THUMBNAIL
+      };
+
+      products.push(newProduct);
+      saveData();
+      renderAll();
+
+      // Reset Form
+      nameInput.value = "";
+      stockInput.value = "5";
+      document.getElementById("prod-image").value = "";
+      document.getElementById("prod-preview").style.display = "none";
+      pendingUploadedImage = "";
+
+      switchView("all");
+      showNotice(`Added "${newProduct.name}" with ${newProduct.stock} part(s) in stock!`);
+    }
+
+    // Adjust Stock (+1 / -1)
+    function adjustStock(productId, delta) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+      product.stock = Math.max(0, product.stock + delta);
+      saveData();
+      renderAll();
+    }
+
+    // Delete Product and its linked orders
+    function deleteProduct(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+      products = products.filter(p => p.id !== productId);
+      orders = orders.filter(o => o.productId !== productId);
+      saveData();
+      renderAll();
+      showNotice(`Deleted product "${product.name}".`);
+    }
+
+    // Populate Product Dropdown in Order Form
+    function populateOrderProductSelect() {
+      const select = document.getElementById("order-product");
+      select.innerHTML = "";
+      products.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} (${p.stock} left)`;
+        select.appendChild(opt);
+      });
+    }
+
+    // Add Customer Order
+    function handleAddOrder(event) {
+      event.preventDefault();
+      const customerInput = document.getElementById("order-customer");
+      const productSelect = document.getElementById("order-product");
+      const qtyInput = document.getElementById("order-qty");
+      const statusSelect = document.getElementById("order-status");
+
+      const customerName = customerInput.value.trim();
+      const productId = productSelect.value;
+      const quantity = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+      const status = normalizeOrderStatus(statusSelect.value);
+
+      if (!customerName || !productId) {
+        showNotice("Please enter the customer name and select a clicker.", true);
+        return;
+      }
+
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      const newOrder = {
+        id: "ord_" + Date.now(),
+        customerName: customerName,
+        productId: productId,
+        quantity: quantity,
+        status: status,
+        createdAt: Date.now()
+      };
+
+      orders.push(newOrder);
+      saveData();
+      renderAll();
+
+      // Calculate total ordered for this product to display immediate feedback
+      const totalOrderedForProduct = orders
+        .filter(o => o.productId === productId)
+        .reduce((sum, o) => sum + o.quantity, 0);
+
+      const diff = product.stock - totalOrderedForProduct;
+
+      customerInput.value = "";
+      qtyInput.value = "1";
+      switchView("all");
+
+      if (diff < 0) {
+        showNotice(`Order added for ${customerName}! WARNING: ${Math.abs(diff)} not enough part for ${product.name}!`, true);
+      } else {
+        showNotice(`Order added for ${customerName}! (${diff} part on stock remaining for ${product.name})`);
+      }
+    }
+
+    // Change Order Status directly via inline dropdown ("New order", "Pending", "Delivering")
+    function changeOrderStatus(orderId, newStatus) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = normalizeOrderStatus(newStatus);
+      saveData();
+      renderAll();
+      showNotice(`Updated ${order.customerName}'s order status to "${order.status}".`);
+    }
+
+    // Complete / Ship Order (deducts parts from stock and removes active order)
+    function completeOrder(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      const product = products.find(p => p.id === order.productId);
+      if (!product) return;
+
+      if (product.stock < order.quantity) {
+        const missing = order.quantity - product.stock;
+        showNotice(`Cannot complete order for ${order.customerName}: ${missing} not enough part!`, true);
+        return;
+      }
+
+      product.stock -= order.quantity;
+      orders = orders.filter(o => o.id !== orderId);
+      saveData();
+      renderAll();
+      showNotice(`Order for ${order.customerName} completed! Deducted ${order.quantity} part(s) from ${product.name}.`);
+    }
+
+    // Delete / Cancel Order
+    function deleteOrder(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      orders = orders.filter(o => o.id !== orderId);
+      saveData();
+      renderAll();
+      showNotice(`Removed order for ${order.customerName}.`);
+    }
+
+    // Render Both Tables
+    function renderAll() {
+      renderProductsTable();
+      renderOrdersTable();
+    }
+
+    // Render Table 1: Product Stock & Order Breakdown
+    function renderProductsTable() {
+      const tbody = document.getElementById("products-tbody");
+      tbody.innerHTML = "";
+
+      if (products.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty-row-cell" style="padding: 14px; color: #555555;">
+              No clicker products added yet. Click <b>"+ Add Clicker Product"</b> above to start!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      products.forEach(product => {
+        const productOrders = orders.filter(o => o.productId === product.id);
+        const newOrders = productOrders.filter(o => normalizeOrderStatus(o.status) === "New order");
+        const pendingOrders = productOrders.filter(o => normalizeOrderStatus(o.status) === "Pending");
+        const deliveringOrders = productOrders.filter(o => normalizeOrderStatus(o.status) === "Delivering");
+
+        const newQty = newOrders.reduce((sum, o) => sum + o.quantity, 0);
+        const pendingQty = pendingOrders.reduce((sum, o) => sum + o.quantity, 0);
+        const deliveringQty = deliveringOrders.reduce((sum, o) => sum + o.quantity, 0);
+        const totalOrderedQty = newQty + pendingQty + deliveringQty;
+
+        // Parts Left column styling (red bold when 0)
+        const partsLeftStyle = product.stock === 0
+          ? "font-size: 17px; font-weight: bold; color: #cc0000; margin-bottom: 4px;"
+          : "font-size: 17px; font-weight: bold; margin-bottom: 4px;";
+
+        // Calculate remaining stock or shortage (0 part on stock is ALSO red bold!)
+        const diff = product.stock - totalOrderedQty;
+        let statusHtml = "";
+        if (diff < 0) {
+          const shortage = Math.abs(diff);
+          statusHtml = `<span class="status-not-enough">${shortage} not enough part</span>`;
+        } else if (diff === 0) {
+          statusHtml = `<span class="status-not-enough">0 part on stock</span>`;
+        } else {
+          statusHtml = `<span class="status-in-stock">${diff} part on stock</span>`;
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td data-label="Product:">
+            <div>
+              <img src="${product.image || DEFAULT_THUMBNAIL}" alt="${escapeHtml(product.name)}" class="product-thumb" onerror="this.src='${DEFAULT_THUMBNAIL}'" />
+              <b>${escapeHtml(product.name)}</b>
+            </div>
+          </td>
+          <td data-label="Parts Left:">
+            <div>
+              <div style="${partsLeftStyle}">${product.stock}</div>
+              <button type="button" class="retro-btn" title="Remove 1 part" onclick="adjustStock('${product.id}', -1)">-1</button>
+              <button type="button" class="retro-btn" title="Add 1 part" onclick="adjustStock('${product.id}', 1)">+1</button>
+            </div>
+          </td>
+          <td data-label="Orders:" style="text-align: left; font-size: 13px; line-height: 1.45;">
+            <div>
+              <div><b>New order:</b> ${newOrders.length} (${newQty} part)</div>
+              <div><b>Pending:</b> ${pendingOrders.length} (${pendingQty} part)</div>
+              <div><b>Delivering:</b> ${deliveringOrders.length} (${deliveringQty} part)</div>
+              <div style="border-top: 1px solid #bbbbbb; margin-top: 3px; padding-top: 2px;">
+                <b>Total Needed:</b> ${totalOrderedQty} part
+              </div>
+            </div>
+          </td>
+          <td data-label="Stock Status:">
+            ${statusHtml}
+          </td>
+          <td data-label="Manage:">
+            <button type="button" class="retro-btn retro-btn-danger" onclick="deleteProduct('${product.id}')">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Render Table 2: Customer Orders ("Who Ordered It")
+    function renderOrdersTable() {
+      const tbody = document.getElementById("orders-tbody");
+      tbody.innerHTML = "";
+
+      if (orders.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-row-cell" style="padding: 14px; color: #555555;">
+              No active customer orders right now. Click <b>"+ Add Customer Order"</b> when someone orders a clicker!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      // Track running stock allocation per product (Delivering -> Pending -> New order, then chronological)
+      const remainingStockMap = {};
+      products.forEach(p => {
+        remainingStockMap[p.id] = p.stock;
+      });
+
+      const statusPriority = {
+        "Delivering": 1,
+        "Pending": 2,
+        "New order": 3
+      };
+
+      const sortedOrders = [...orders].sort((a, b) => {
+        const pA = statusPriority[normalizeOrderStatus(a.status)] || 3;
+        const pB = statusPriority[normalizeOrderStatus(b.status)] || 3;
+        if (pA !== pB) return pA - pB;
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
+
+      const availabilityByOrderId = {};
+      sortedOrders.forEach(order => {
+        const available = remainingStockMap[order.productId] !== undefined ? remainingStockMap[order.productId] : 0;
+        if (available >= order.quantity) {
+          remainingStockMap[order.productId] = available - order.quantity;
+          availabilityByOrderId[order.id] = {
+            enough: true,
+            remainingAfter: remainingStockMap[order.productId]
+          };
+        } else {
+          const shortage = order.quantity - available;
+          remainingStockMap[order.productId] = 0;
+          availabilityByOrderId[order.id] = {
+            enough: false,
+            shortage: shortage
+          };
+        }
+      });
+
+      // Display orders in chronological order
+      const displayOrders = [...orders].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      displayOrders.forEach(order => {
+        const product = products.find(p => p.id === order.productId);
+        const productName = product ? product.name : "Unknown Product";
+        const productImg = product && product.image ? product.image : DEFAULT_THUMBNAIL;
+        const currentStatus = normalizeOrderStatus(order.status);
+
+        let badgeClass = "badge-new";
+        if (currentStatus === "Pending") badgeClass = "badge-pending";
+        if (currentStatus === "Delivering") badgeClass = "badge-delivering";
+
+        const statusCellHtml = `
+          <div>
+            <div><span class="${badgeClass}">${currentStatus}</span></div>
+            <select class="inline-status-select" aria-label="Change order status for ${escapeHtml(order.customerName)}" onchange="changeOrderStatus('${order.id}', this.value)">
+              <option value="New order" ${currentStatus === "New order" ? "selected" : ""}>New order</option>
+              <option value="Pending" ${currentStatus === "Pending" ? "selected" : ""}>Pending</option>
+              <option value="Delivering" ${currentStatus === "Delivering" ? "selected" : ""}>Delivering</option>
+            </select>
+          </div>
+        `;
+
+        const check = availabilityByOrderId[order.id];
+        let stockMsgHtml = "";
+        if (check && check.enough) {
+          if (check.remainingAfter === 0) {
+            stockMsgHtml = `<span style="color: #cc0000; font-weight: bold;">In Stock (0 part on stock)</span>`;
+          } else {
+            stockMsgHtml = `<span style="color: #006600; font-weight: bold;">In Stock (${check.remainingAfter} part on stock)</span>`;
+          }
+        } else {
+          const missing = check ? check.shortage : order.quantity;
+          stockMsgHtml = `<span style="color: #cc0000; font-weight: bold;">${missing} not enough part</span>`;
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td data-label="Customer:"><b>${escapeHtml(order.customerName)}</b></td>
+          <td data-label="Clicker:" style="text-align: left;">
+            <div>
+              <img src="${productImg}" alt="${escapeHtml(productName)}" class="order-thumb" onerror="this.src='${DEFAULT_THUMBNAIL}'" />
+              <span>${escapeHtml(productName)}</span>
+            </div>
+          </td>
+          <td data-label="Qty:"><b>${order.quantity}</b></td>
+          <td data-label="Status:">${statusCellHtml}</td>
+          <td data-label="Availability:">${stockMsgHtml}</td>
+          <td data-label="Actions:">
+            <div>
+              <button type="button" class="retro-btn retro-btn-primary" onclick="completeOrder('${order.id}')">
+                Complete
+              </button>
+              <button type="button" class="retro-btn retro-btn-danger" onclick="deleteOrder('${order.id}')">
+                Delete
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Escape user-entered strings for safe HTML display
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
